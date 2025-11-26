@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Monitoring Hidroponik IoT</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-container">
+        <div class="header-left">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <i class="fas fa-home header-icon"></i>
+
+            <!-- =============== MENU TITIK TIGA ================= -->
+            <div class="more-menu" id="moreMenu">
+                <button class="more-btn">⋮</button>
+                <div class="more-dropdown">
+                    <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+                    <a href="#" onclick="showPage('riwayat')">Riwayat Sensor</a>
+                </div>
+            </div>
+            <!-- =================================================== -->
+
+            <div class="header-title">
+                <h1>Hidroponik IoT</h1>
+                <p>Sistem Monitoring & Kontrol</p>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <p class="status-text">Status: <span class="status-online">● Online</span></p>
+            <p class="status-subtext">Realtime Monitoring</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-page="riwayat">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Riwayat Sensor</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard-page">
+                <!-- Visualisasi -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-home"></i>
+                        Monitoring Sistem Otomatis
+                    </h2>
+                    <div class="visualization-container">
+                        <svg id="greenhouse-svg" viewBox="0 0 400 300">
+                            <!-- Rumah Kaca -->
+                            <polygon points="200,20 350,80 350,280 50,280 50,80" fill="#f0f9ff" stroke="#0369a1" stroke-width="3"/>
+                            <polygon points="200,20 350,80 50,80" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/>
+                            
+                            <!-- Tandon Air Tanaman (kanan) -->
+                            <rect x="280" y="120" width="50" height="80" fill="#dbeafe" stroke="#0369a1" stroke-width="2" rx="5"/>
+                            <rect id="tandon-tanaman-fill" x="280" y="140" width="50" height="60" fill="#3b82f6" opacity="0.7"/>
+                            <text id="tandon-tanaman-text" x="305" y="215" text-anchor="middle" class="tandon-text" fill="#1e40af">75%</text>
+                            <text x="305" y="230" text-anchor="middle" class="tandon-label" fill="#64748b">Tanaman</text>
+                            
+                            <!-- Pompa Tandon Tanaman -->
+                            <g id="pompa-tanaman-indicator" style="display: none;">
+                                <circle cx="305" cy="240" r="8" fill="#ef4444" opacity="0.8" class="pump-pulse"/>
+                                <line x1="305" y1="248" x2="305" y2="210" stroke="#3b82f6" stroke-width="3" stroke-dasharray="5,5" class="water-flow"/>
+                            </g>
+                            
+                            <!-- Tandon Air Utama (kiri) -->
+                            <rect x="70" y="120" width="50" height="80" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2" rx="5"/>
+                            <rect id="tandon-utama-fill" x="70" y="140" width="50" height="60" fill="#0ea5e9" opacity="0.7"/>
+                            <text id="tandon-utama-text" x="95" y="215" text-anchor="middle" class="tandon-text" fill="#0c4a6e">75%</text>
+                            <text x="95" y="230" text-anchor="middle" class="tandon-label" fill="#64748b">Utama</text>
+                            
+                            <!-- Pompa Tandon Utama -->
+                            <g id="pompa-utama-indicator" style="display: none;">
+                                <circle cx="95" cy="240" r="8" fill="#ef4444" opacity="0.8" class="pump-pulse"/>
+                                <line x1="95" y1="248" x2="95" y2="210" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5,5" class="water-flow"/>
+                            </g>
+                            
+                            <!-- Sistem Penyiraman Atas -->
+                            <g id="pompa-air-indicator" style="display: none;">
+                                <rect x="180" y="85" width="40" height="15" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                                <line class="water-drop" x1="190" y1="100" x2="190" y2="140" stroke="#3b82f6" stroke-width="2" opacity="0.6"/>
+                                <line class="water-drop" x1="200" y1="100" x2="200" y2="140" stroke="#3b82f6" stroke-width="2" opacity="0.6"/>
+                                <line class="water-drop" x1="210" y1="100" x2="210" y2="140" stroke="#3b82f6" stroke-width="2" opacity="0.6"/>
+                            </g>
+                            
+                            <!-- Tanaman Hidroponik -->
+                            <rect x="140" y="180" width="120" height="40" fill="#86efac" stroke="#16a34a" stroke-width="2" rx="5"/>
+                            <circle cx="160" cy="170" r="15" fill="#22c55e"/>
+                            <circle cx="185" cy="165" r="18" fill="#22c55e"/>
+                            <circle cx="210" cy="170" r="16" fill="#22c55e"/>
+                            <circle cx="235" cy="168" r="17" fill="#22c55e"/>
+                            
+                            <!-- Lampu Grow Light -->
+                            <rect x="140" y="95" width="120" height="10" fill="#facc15" stroke="#ca8a04" stroke-width="2" rx="3"/>
+                            <g id="lampu-indicator" style="display: none;">
+                                <circle cx="170" cy="100" r="25" fill="#fef08a" opacity="0.4" class="light-glow"/>
+                                <circle cx="200" cy="100" r="25" fill="#fef08a" opacity="0.4" class="light-glow"/>
+                                <circle cx="230" cy="100" r="25" fill="#fef08a" opacity="0.4" class="light-glow"/>
+                            </g>
+                            
+                            <!-- Sensor Suhu -->
+                            <circle cx="320" cy="100" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                            <text id="suhu-text" x="340" y="105" class="sensor-text" fill="#991b1b">28°C</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Info Cards -->
+                <div class="info-grid">
+                    <div class="info-card info-card-blue">
+                        <div class="info-card-content">
+                            <div>
+                                <p class="info-card-label">Suhu Ruangan</p>
+                                <p class="info-card-value" id="suhu-value">28°C</p>
+                                <p class="info-card-sublabel">Kelembaban: <span id="kelembaban-value">65</span>%</p>
+                            </div>
+                            <i class="fas fa-temperature-high info-card-icon"></i>
+                        </div>
+                        <div class="info-card-footer">
+                            <p id="suhu-status">✅ Suhu normal</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card info-card-cyan">
+                        <div class="info-card-content">
+                            <div>
+                                <p class="info-card-label">Tandon Utama</p>
+                                <p class="info-card-value" id="tandon-utama-value">75%</p>
+                                <p class="info-card-sublabel">Sensor Ultrasonik</p>
+                            </div>
+                            <i class="fas fa-water info-card-icon"></i>
+                        </div>
+                        <div class="info-card-footer">
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-fill-cyan" id="tandon-utama-progress"></div>
+                            </div>
+                            <p id="tandon-utama-status">✅ Level normal</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card info-card-sky">
+                        <div class="info-card-content">
+                            <div>
+                                <p class="info-card-label">Tandon Tanaman</p>
+                                <p class="info-card-value" id="tandon-tanaman-value">60%</p>
+                                <p class="info-card-sublabel">Pelampung Switch</p>
+                            </div>
+                            <i class="fas fa-water info-card-icon"></i>
+                        </div>
+                        <div class="info-card-footer">
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-fill-sky" id="tandon-tanaman-progress"></div>
+                            </div>
+                            <p id="tandon-tanaman-status">✅ Level normal</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card info-card-yellow">
+                        <div class="info-card-content">
+                            <div>
+                                <p class="info-card-label">Lampu Grow</p>
+                                <p class="info-card-value" id="lampu-value">MATI</p>
+                                <p class="info-card-sublabel" id="lampu-mode">Mode Auto</p>
+                            </div>
+                            <i class="fas fa-lightbulb info-card-icon" id="lampu-icon"></i>
+                        </div>
+                        <div class="info-card-footer">
+                            <p id="lampu-status">✅ Kelembaban normal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontrol Perangkat -->
+                <div class="card">
+                    <h3 class="section-title">
+                        <i class="fas fa-power-off"></i>
+                        Kontrol Perangkat
+                    </h3>
+                    
+                    <div class="device-grid">
+                        <!-- Pompa Penyiraman -->
+                        <div class="device-card" id="device-pompaAir">
+                            <div class="device-header">
+                                <div class="device-info">
+                                    <div class="device-status-dot"></div>
+                                    <div>
+                                        <h4 class="device-title">Pompa Penyiraman</h4>
+                                        <p class="device-subtitle">Sistem penyiraman dari atas</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-water device-icon"></i>
+                            </div>
+                            
+                            <div class="device-status-box">
+                                <div class="status-row">
+                                    <span>Status:</span>
+                                    <span class="status-value" id="status-pompaAir">○ STANDBY</span>
+                                </div>
+                                <div class="status-row">
+                                    <span>Trigger:</span>
+                                    <span>Suhu > 30°C</span>
+                                </div>
+                            </div>
+                            
+                            <div class="device-controls">
+                                <button class="btn-toggle" data-device="pompaAir">OFF</button>
+                                <button class="btn-mode active" data-device="pompaAir">🤖 AUTO</button>
+                            </div>
+                        </div>
+
+                        <!-- Pompa Tandon Tanaman -->
+                        <div class="device-card" id="device-pompaTandonTanaman">
+                            <div class="device-header">
+                                <div class="device-info">
+                                    <div class="device-status-dot"></div>
+                                    <div>
+                                        <h4 class="device-title">Pompa Tandon Tanaman</h4>
+                                        <p class="device-subtitle">Mengisi air ke tandon tanaman</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-water device-icon"></i>
+                            </div>
+                            
+                            <div class="device-status-box">
+                                <div class="status-row">
+                                    <span>Status:</span>
+                                    <span class="status-value" id="status-pompaTandonTanaman">○ STANDBY</span>
+                                </div>
+                                <div class="status-row">
+                                    <span>Trigger:</span>
+                                    <span>Level < 30% atau > 90%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="device-controls">
+                                <button class="btn-toggle" data-device="pompaTandonTanaman">OFF</button>
+                                <button class="btn-mode active" data-device="pompaTandonTanaman">🤖 AUTO</button>
+                            </div>
+                        </div>
+
+                        <!-- Pompa Tandon Utama -->
+                        <div class="device-card" id="device-pompaTandonUtama">
+                            <div class="device-header">
+                                <div class="device-info">
+                                    <div class="device-status-dot"></div>
+                                    <div>
+                                        <h4 class="device-title">Pompa Tandon Utama</h4>
+                                        <p class="device-subtitle">Mengisi air ke tandon utama</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-water device-icon"></i>
+                            </div>
+                            
+                            <div class="device-status-box">
+                                <div class="status-row">
+                                    <span>Status:</span>
+                                    <span class="status-value" id="status-pompaTandonUtama">○ STANDBY</span>
+                                </div>
+                                <div class="status-row">
+                                    <span>Trigger:</span>
+                                    <span>Level < 30% atau > 90%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="device-controls">
+                                <button class="btn-toggle" data-device="pompaTandonUtama">OFF</button>
+                                <button class="btn-mode active" data-device="pompaTandonUtama">🤖 AUTO</button>
+                            </div>
+                        </div>
+
+                        <!-- Lampu Grow -->
+                        <div class="device-card" id="device-lampu">
+                            <div class="device-header">
+                                <div class="device-info">
+                                    <div class="device-status-dot"></div>
+                                    <div>
+                                        <h4 class="device-title">Lampu Grow</h4>
+                                        <p class="device-subtitle">Pencahayaan untuk tanaman</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-lightbulb device-icon"></i>
+                            </div>
+                            
+                            <div class="device-status-box">
+                                <div class="status-row">
+                                    <span>Status:</span>
+                                    <span class="status-value" id="status-lampu">○ MATI</span>
+                                </div>
+                                <div class="lampu-scheduler">
+                                    <label>Jam ON</label>
+                                    <input type="time" id="lampu-on-time">
+
+                                    <label>Jam OFF</label>
+                                    <input type="time" id="lampu-off-time">
+
+                                    <button id="save-lamp-schedule">Simpan Jadwal</button>
+                                </div>
+                            </div>
+                            
+                            <div class="device-controls">
+                                <button class="btn-toggle" data-device="lampu">OFF</button>
+                                <button class="btn-mode active" data-device="lampu">🤖 AUTO</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mode-info">
+                        <p>💡 <strong>Mode AUTO:</strong> Sistem bekerja otomatis berdasarkan sensor | 
+                        <strong>Mode MANUAL:</strong> Kontrol penuh oleh pengguna</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Riwayat Page -->
+            <div class="page" id="riwayat-page">
+                <h2 class="page-title">Riwayat Sensor</h2>
+                
+                <div class="card">
+                    <h3 class="card-subtitle">Grafik Level Tandon Utama</h3>
+                    <div class="chart-placeholder chart-cyan">
+                        <p>Grafik sensor level air tandon utama akan ditampilkan di sini</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-subtitle">Grafik Level Tandon Tanaman</h3>
+                    <div class="chart-placeholder chart-sky">
+                        <p>Grafik sensor level air tandon tanaman akan ditampilkan di sini</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-subtitle">Grafik Suhu & Pompa Penyiraman</h3>
+                    <div class="chart-placeholder chart-red">
+                        <p>Grafik sensor suhu & status pompa penyiraman akan ditampilkan di sini</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-subtitle">Grafik Lampu Grow</h3>
+                    <div class="chart-placeholder chart-yellow">
+                        <p>Grafik status lampu akan ditampilkan di sini</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-subtitle">Log Aktivitas Sistem</h3>
+                    <div class="log-container">
+                        <div class="log-item log-info">
+                            <span class="log-time">[14:32:15]</span>
+                            <span class="log-message">Pompa penyiraman diaktifkan (Suhu: 31.2°C)</span>
+                        </div>
+                        <div class="log-item log-warning">
+                            <span class="log-time">[14:15:03]</span>
+                            <span class="log-message">Pompa isi tandon utama aktif - Level: 28%</span>
+                        </div>
+                        <div class="log-item log-warning">
+                            <span class="log-time">[13:50:44]</span>
+                            <span class="log-message">Pompa isi tandon tanaman aktif - Level: 25%</span>
+                        </div>
+                        <div class="log-item log-success">
+                            <span class="log-time">[13:45:22]</span>
+                            <span class="log-message">Lampu grow dimatikan (Kelembaban: 72%)</span>
+                        </div>
+                        <div class="log-item log-success">
+                            <span class="log-time">[12:30:11]</span>
+                            <span class="log-message">Sistem beroperasi normal</span>
+                        </div>
+                        <div class="log-item log-info">
+                            <span class="log-time">[11:15:44]</span>
+                            <span class="log-message">Pompa tandon utama dimatikan - Air penuh (95%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
